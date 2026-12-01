@@ -37,6 +37,24 @@ class InverseFactorialError(Exception):
         super().__init__(self.message)
 
 
+class VectorDimensionError(Exception):
+    def __init__(self, message="Vectors should have the same dimension and vector shouldn't be a point with no coordinates!"):
+        self.message = message
+        super().__init__(self.message)
+
+
+class VectorMagnitudeError(Exception):
+    def __init__(self, message="Vector magnitude is always not negative number (since coordinate is squared)!"):
+        self.message = message
+        super().__init__(self.message)
+
+
+class ProbabilityError(Exception):
+    def __init__(self, message="Probability should be in range 0 <= p <= 1 and the sum of probabilities should be exactly 1!"):
+        self.message = message
+        super().__init__(self.message)
+
+
 class QNumber:
     """A rational number from the mathematical set ℚ.
 
@@ -53,7 +71,7 @@ class QNumber:
         NotRationalError: If the QNumber() can't parse given string.
         ZeroDivisionError: If QNumber() tries to divide by zero.
 
-    Examples:
+    Example:
         >>> QNumber('1')
         '1'
 
@@ -594,7 +612,7 @@ class QNumber:
             ZeroDivisionError: If the degree is zero (because the exponent becomes x/0, causing the division by zero).
             NegativeRootError: If the number is negative and root degree is even, becase even degree always returns >= 0.
 
-        Examples:
+        Example:
             >>> print(QNumber("16").root(2))
             '4'
 
@@ -668,7 +686,7 @@ class QNumber:
         Raises:
             NegativeRootError: If the number is negative and root degree is even, becase even degree always returns >= 0.
 
-        Examples:
+        Example:
             >>> print(QNumber("16").sqrt())
             '4'
 
@@ -691,7 +709,7 @@ class QNumber:
         Returns:
             QNumber() object that keeps the root value.
 
-        Examples:
+        Example:
             >>> print(QNumber("343").cbrt())
             '7'
 
@@ -768,7 +786,7 @@ class QNumber:
     def __mul__(self, other: QNumber) -> QNumber:
         qnumber = QNumber()
 
-        numerator: int = (self.get_numerator()) * (other.intpart * other.denominator + other.numerator)
+        numerator: int = self.get_numerator() * (other.intpart * other.denominator + other.numerator)
         denominator: int = self.denominator * other.denominator
 
         both_numbers_are_negative: bool = numerator < 0 and denominator < 0
@@ -799,13 +817,13 @@ class QNumber:
     def __truediv__(self, other: QNumber) -> QNumber:
         qnumber = QNumber()
 
-        divisor_is_zero: bool = other.intpart == 0 and other.numerator == 0
+        divisor_is_zero: bool = other == QNumber("0")
 
         if divisor_is_zero:
             raise ZeroDivisionError
         
-        numerator: int = (self.get_numerator()) * other.denominator
-        denominator: int = (other.intpart * other.denominator + other.numerator) * self.denominator
+        numerator: int = self.get_numerator() * other.denominator
+        denominator: int = other.get_numerator() * self.denominator
 
         both_numbers_are_negative: bool = numerator < 0 and denominator < 0
         some_number_is_negative: bool = numerator < 0 or denominator < 0
