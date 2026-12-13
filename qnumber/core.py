@@ -2,19 +2,19 @@ from __future__ import annotations
 
 
 class NotRationalError(Exception):
-    def __init__(self, message="Given number should be rational (Q)!"):
+    def __init__(self, message="Given number should be rational!"):
         self.message = message
         super().__init__(self.message)
 
 
 class NotIntegerError(Exception):
-    def __init__(self, message="Given number should be integer (Z)!"):
+    def __init__(self, message="Given number should be integer!"):
         self.message = message
         super().__init__(self.message)
 
 
 class NotNaturalError(Exception):
-    def __init__(self, message="Given number should be natural (N)!"):
+    def __init__(self, message="Given number should be natural!"):
         self.message = message
         super().__init__(self.message)
 
@@ -37,14 +37,14 @@ class InverseFactorialError(Exception):
         super().__init__(self.message)
 
 
-class VectorDimensionError(Exception):
-    def __init__(self, message="Vectors should have the same dimension and vector shouldn't be a point with no coordinates!"):
+class NotVectorError(Exception):
+    def __init__(self, message="Given list is not QNumber vector!"):
         self.message = message
         super().__init__(self.message)
 
 
-class VectorMagnitudeError(Exception):
-    def __init__(self, message="Vector magnitude is always not negative number (since coordinate is squared)!"):
+class VectorDimensionError(Exception):
+    def __init__(self, message="Vectors should have the same dimension and vector shouldn't be a point with no coordinates!"):
         self.message = message
         super().__init__(self.message)
 
@@ -528,10 +528,10 @@ class QNumber:
             InverseFactorialError: If the QNumber() value is not natural number or zero.
         
         Example:
-            >>> print(QNumber("120").factorial())
+            >>> print(QNumber("120").inverse_factorial())
             '5'
 
-            >>> print(QNumber("-3").factorial())
+            >>> print(QNumber("-3").inverse_factorial())
             Traceback (most recent call last)
                 ...
             InverseFactorialError
@@ -571,10 +571,10 @@ class QNumber:
             NotNaturalError: If the QNumber() value is not natural number.
         
         Example:
-            >>> print(QNumber("5").factorial())
+            >>> print(QNumber("5").fibonacci())
             '8'
 
-            >>> print(QNumber("-10").factorial())
+            >>> print(QNumber("-10").fibonacci())
             Traceback (most recent call last)
                 ...
             NotNaturalError
@@ -611,6 +611,7 @@ class QNumber:
             NotIntegerError: If the degree is not integer. It's made to separate power and root as opposite operations.
             ZeroDivisionError: If the degree is zero (because the exponent becomes x/0, causing the division by zero).
             NegativeRootError: If the number is negative and root degree is even, becase even degree always returns >= 0.
+            NotNaturalError: If the precision is not natural integer number.
 
         Example:
             >>> print(QNumber("16").root(2))
@@ -619,7 +620,7 @@ class QNumber:
             >>> print(QNumber("-27").root(3))
             '-3'
 
-            >>> print(QNumber("243").root(2.5))
+            >>> print(QNumber("243").root(2.5, "calc this thing please"))
             Traceback (most recent call last):
                 ...
             NotIntegerError
@@ -629,16 +630,27 @@ class QNumber:
                 ...
             ZeroDivisionError
 
-            >>> print(QNumber("-36").root(2))
+            >>> print(QNumber("-81").root(4))
             Traceback (most recent call last):
                 ...
             NegativeRootError
+
+            >>> print(QNumber("216").root(3, -3))
+            Traceback (most recent call last):
+                ...
+            NotNaturalError
         """
 
         degree_is_not_integer: bool = not isinstance(degree, int)
+        precision_is_not_integer: bool = not isinstance(precision, int)
 
-        if degree_is_not_integer:
+        if degree_is_not_integer or precision_is_not_integer:
             raise NotIntegerError
+
+        precision_is_not_natural: bool = precision <= 0
+
+        if precision_is_not_natural:
+            raise NotNaturalError
 
         degree_is_positive: bool = degree > 0
         degree_is_zero: bool = degree == 0
@@ -685,6 +697,7 @@ class QNumber:
 
         Raises:
             NegativeRootError: If the number is negative and root degree is even, becase even degree always returns >= 0.
+            NotIntegerError: if given precision is not integer number (type int).
 
         Example:
             >>> print(QNumber("16").sqrt())
@@ -694,6 +707,11 @@ class QNumber:
             Traceback (most recent call last):
                 ...
             NegativeRootError
+                
+            >>> print(QNumber("144").sqrt("CALCULATE THE SQRT FOR MEEEE!!!!"))
+            Traceback (most recent call last):
+                ...
+            NotIntegerError
         """
 
         square_root: QNumber = self.root(degree=2, precision=precision)
@@ -709,12 +727,20 @@ class QNumber:
         Returns:
             QNumber() object that keeps the root value.
 
+        Raises:
+            NotIntegerError: if given precision is not integer number (type int).
+
         Example:
             >>> print(QNumber("343").cbrt())
             '7'
 
             >>> print(QNumber("-27").cbrt())
             '-3'
+
+            >>> print(QNumber("64").cbrt("THREE DIGITS AFTER THE COMMA!"))
+            Traceback (most recent call last):
+                ...
+            NotIntegerError
         """
 
         cube_root: QNumber = self.root(degree=3, precision=precision)

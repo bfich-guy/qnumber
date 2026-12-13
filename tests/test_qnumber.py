@@ -47,9 +47,13 @@ def test_root():
     with pytest.raises(ZeroDivisionError):
         _ = QNumber("-25*10^2").root(0)
     with pytest.raises(NegativeRootError):
-        _ = QNumber("-25*10^2").sqrt()
+        _ = QNumber("-25*10^2").root(2)
     with pytest.raises(NotIntegerError):
         _ = QNumber("243").root(2.5) # type: ignore
+        _ = QNumber("81").root("two", 2) # type: ignore
+    with pytest.raises(NotNaturalError):
+        _ = QNumber("216").root(3, -3)
+        _ = QNumber("216").root("three", -3) # type: ignore
 
 
 def test_factorial():
@@ -103,38 +107,6 @@ def test_solve_quadratic_equation():
         assert solve_quadratic_equation(QNumber("SOLVE THIS"))
 
 
-def test_vector_coordinates():
-    assert get_vector_coordinates([QNumber('0'), QNumber('0')], [QNumber('3'), QNumber('4')]) == [QNumber('3'), QNumber('4')]
-    with pytest.raises(NotRationalError):
-        assert get_vector_coordinates(['CALCULATE THIS VECTOR FOR ME!'], ['So the first point A is...']) # type: ignore
-    with pytest.raises(VectorDimensionError):
-        assert get_vector_coordinates([QNumber('0')], [QNumber('3'), QNumber('4'), QNumber('5')])
-
-
-def test_vector_magnitude():
-    assert get_vector_magnitude([QNumber("3"), QNumber("4"), QNumber("12")]) == QNumber("13")
-    with pytest.raises(NotRationalError):
-        assert get_vector_magnitude(["CALCULATE THE VEC..."]) # type: ignore
-
-
-def test_vector_dot_product():
-    assert get_vector_dot_product([QNumber('8'), QNumber('10')], [QNumber('-5'), QNumber('-6')]) == QNumber("-100")
-    with pytest.raises(NotRationalError):
-        assert get_vector_dot_product(['So the first vector is eight and ten!'], ['And the second one is...']) # type: ignore
-    with pytest.raises(VectorDimensionError):
-        assert get_vector_dot_product([QNumber('13'), QNumber('9')], [QNumber('-4')])
-
-
-def test_vector_angle_cosinus():
-    assert get_vector_angle_cosinus(QNumber('9'), QNumber('18'), QNumber('0')) == QNumber("0")
-    with pytest.raises(NotRationalError):
-        assert get_vector_angle_cosinus('I think the first value is four...', 'I am not scientist, but the probability is...', QNumber('0.5')) # type: ignore
-    with pytest.raises(VectorMagnitudeError):
-        assert get_vector_angle_cosinus(QNumber('-5'), QNumber('-10'), QNumber('0.707'))
-    with pytest.raises(ZeroDivisionError):
-        assert get_vector_angle_cosinus(QNumber('5'), QNumber('0'), QNumber('0.65'))
-
-
 def test_expected_value():
     assert get_expected_value([QNumber('4'), QNumber('10')], [QNumber('0.75'), QNumber('0.25')]) == QNumber("5.5")
     with pytest.raises(NotRationalError):
@@ -157,4 +129,3 @@ def test_dispersion():
         assert get_dispersion([QNumber('8'), QNumber('5')], [QNumber('-10'), QNumber('2')])
     with pytest.raises(ProbabilityError):
         assert get_dispersion([QNumber('-15'), QNumber('12')], [QNumber('0.45'), QNumber('0.15')])
-

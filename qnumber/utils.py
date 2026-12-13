@@ -1,4 +1,4 @@
-from qnumber.core import QNumber, ProbabilityError, NotRationalError, VectorDimensionError, VectorMagnitudeError
+from qnumber.core import QNumber, ProbabilityError, NotRationalError, VectorDimensionError
 
 
 def qsum(qnumbers: list[QNumber]) -> QNumber:
@@ -67,7 +67,7 @@ def qprod(qnumbers: list[QNumber]) -> QNumber:
         raise NotRationalError
 
 
-def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber = QNumber("0"), root_presicion: int = 2) -> list[QNumber]:
+def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber = QNumber("0"), root_presicion: int = 2, sign: str | None = None) -> list[QNumber]:
     """Returns quadratic equation roots by using discriminant (D).
     
     Args:
@@ -114,167 +114,30 @@ def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber =
         x2: QNumber = (-b + D) / (QNumber("2") * a)
 
         roots: list[QNumber] = [x1, x2]
-        return roots
-    except ((TypeError, AttributeError)):
-        raise NotRationalError
 
+        roots_map: dict[str | None, list[QNumber]] = {
+            None: roots,
+            "+": [root for root in roots if root > QNumber("0")],
+            "-": [root for root in roots if root < QNumber("0")],
+            "+0": [root for root in roots if root >= QNumber("0")],
+            "-0": [root for root in roots if root <= QNumber("0")],
+        }
 
-def get_vector_coordinates(start: list[QNumber], end: list[QNumber]) -> list[QNumber]:
-    """Returns the vector coordinates from given 2 points.
+        result: list[QNumber] = roots_map.get(sign, roots)
+        return result
 
-    Raises:
-        NotRationalError: If the given lists are not list[QNumber] type.
-        VectorDimensionError: If the lists have different lengths or some of them has zero elements.
-
-    Example:
-        >>> print(get_vector_coordinates([QNumber('0'), QNumber('0')], [QNumber('3'), QNumber('4')]))
-        [QNumber('3'), QNumber('4')]
-
-        >>> print(get_vector_coordinates(['CALCULATE THIS VECTOR FOR ME!'], ['So the first point A is...']))
-        Traceback (the most recent call)
-            ...
-        NotRationalError
-
-        >>> print(get_vector_coordinates([QNumber('0')], [QNumber('3'), QNumber('4'), QNumber('5')]))
-        Traceback (the most recent call)
-            ...
-        VectorDimensionError
-    """
-
-    start_dimenstion: int = len(start)
-    end_dimension: int = len(end)
-
-    dimensions_are_mismatched: bool = start_dimenstion != end_dimension
-
-    if dimensions_are_mismatched:
-        raise VectorDimensionError
-
-    vector_coordinates: list[QNumber] = []
-
-    try:
-        for end_coordinate, start_coordinate in zip(end, start):
-            delta_coordinate: QNumber = end_coordinate - start_coordinate
-            vector_coordinates.append(delta_coordinate)
-
-        return vector_coordinates
     except (TypeError, AttributeError):
         raise NotRationalError
 
 
-def get_vector_magnitude(vector_coordinates: list[QNumber]) -> QNumber:
-    """Returns the vector magnitude from it's given coordinates.
-
-    Raises:
-        NotRationalError: If the given list are not list[QNumber] type.
-
-    Example:
-        >>> print(get_vector_magnitude([QNumber('3'), QNumber('4'), QNumber('12')]))
-        '13'
-
-        >>> print(get_vector_magnitude(['The egyptian triangle which is 3, and 4, and...']))
-        Traceback (the most recent call)
-            ...
-        NotRationalError
-    """
-    
-    vector_magnitude = QNumber("0")
-
-    try:
-        for delta_coordinate in vector_coordinates:
-            vector_magnitude += delta_coordinate ** QNumber("2")
-
-        vector_magnitude = vector_magnitude.sqrt()
-        return vector_magnitude
-    except (TypeError, AttributeError):
-        raise NotRationalError
-
-
-def get_vector_dot_product(vector_1: list[QNumber], vector_2: list[QNumber]) -> QNumber:
-    """Returns the vectors dot product from the given vectors coordinates.
-
-    Raises:
-        NotRationalError: If the given lists are not list[QNumber] type.
-        VectorDimensionError: If the lists have different lengths or some of them has zero elements.
-
-    Example:
-        >>> print(get_vector_dot_product([QNumber('8'), QNumber('10')], [QNumber('-5'), QNumber('-6')]))
-        '-100'
-
-        >>> print(get_vector_dot_product(['So the first vector is eight and ten!'], ['And the second one is...']))
-        Traceback (the most recent call)
-            ...
-        NotRationalError
-
-        >>> print(get_vector_dot_product([QNumber('13'), QNumber('9')], [QNumber('-4')]))
-        Traceback (the most recent call)
-            ...
-        VectorDimensionError
-    """
-
-    vector_1_dimenstion: int = len(vector_1)
-    vector_2_dimension: int = len(vector_2)
-
-    dimensions_are_mismatched: bool = vector_1_dimenstion != vector_2_dimension
-    some_vector_is_point: bool = not vector_1_dimenstion or not vector_2_dimension
-
-    if dimensions_are_mismatched or some_vector_is_point:
-        raise VectorDimensionError
-
-    vector_dot_product = QNumber("0")
-
-    try:
-        for vector_1_coordinate, vector_2_coordinate in zip(vector_1, vector_2):
-            coordinates_product: QNumber = vector_1_coordinate * vector_2_coordinate
-            vector_dot_product += coordinates_product
-
-        return vector_dot_product
-    except (TypeError, AttributeError):
-        raise NotRationalError
-
-
-def get_vector_angle_cosinus(vector_1_magnitude: QNumber, vector_2_magnitude: QNumber, vector_dot_product: QNumber) -> QNumber:
-    """Returns the cosinus of the angle between two given vectors.
-
-    Raises:
-        NotRationalError: If the given arguments are not list[QNumber] type.
-        VectorMagnitudeError: If the magnitude of some vector is negative.
-        ZeroDivisionError: If some of the magnitude is zero.
-
-    Example:
-        >>> print(get_vector_angle_cosinus(QNumber('9'), QNumber('18'), QNumber('0')))
-        '1'
-
-        >>> print(get_vector_angle_cosinus('I think the first value is four...', 'I am not scientist, but the probability is...', QNumber('0.5')))
-        Traceback (the most recent call)
-            ...
-        NotRationalError
-
-        >>> print(get_vector_angle_cosinus(QNumber('-5'), QNumber('-10'), QNumber('0.707')))
-        Traceback (the most recent call)
-            ...
-        VectorMagnitudeError
-
-        >>> print(get_vector_angle_cosinus(QNumber('5'), QNumber('0'), QNumber('0.65')))
-        Traceback (the most recent call)
-            ...
-        ZeroDivisionError
-    """
-
-    try:
-        some_magnitude_is_negative: bool = vector_1_magnitude < QNumber("0") or vector_2_magnitude < QNumber("0")
-
-        if some_magnitude_is_negative:
-            raise VectorMagnitudeError
-
-        vector_angle_cosinus: QNumber = vector_dot_product / (vector_1_magnitude * vector_2_magnitude)
-        return vector_angle_cosinus
-    except (TypeError, AttributeError):
-        raise NotRationalError
-
-
-def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNumber("1")) -> QNumber:
+def get_expected_value(values: list[QNumber], probabilities: list[QNumber], power: QNumber = QNumber("1")) -> QNumber:
     """Returns the expected value from given values and probabilities.
 
+    Args:
+        values: the list of given values which are QNumber()-s.
+        probabilites: the list of given probabilities which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
+        power: the QNumber() object that represents the power for the value: value ** power. Default value is 1.
+        
     Raises:
         NotRationalError: If the given lists are not list[QNumber] type.
         VectorDimensionError: If the lists have different lengths or some of them has zero elements.
@@ -305,15 +168,15 @@ def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNum
         ProbabilityError
     """
 
-    x_dimenstion: int = len(x)
-    p_dimension: int = len(p)
+    values_dimenstion: int = len(values)
+    probabilities_dimension: int = len(probabilities)
 
-    dimensions_are_mismatched: bool = x_dimenstion != p_dimension
+    dimensions_are_mismatched: bool = values_dimenstion != probabilities_dimension
 
     if dimensions_are_mismatched:
         raise VectorDimensionError
 
-    probabilties_sum_is_not_one: bool = qsum(p) != QNumber("1")
+    probabilties_sum_is_not_one: bool = qsum(probabilities) != QNumber("1")
 
     if probabilties_sum_is_not_one:
         raise ProbabilityError
@@ -321,7 +184,7 @@ def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNum
     expected_value = QNumber("0")
 
     try:
-        for value, probability in zip(x, p):
+        for value, probability in zip(values, probabilities):
             probability_cant_exist: bool = not(QNumber("0") <= probability <= QNumber("1"))
 
             if probability_cant_exist:
@@ -335,8 +198,12 @@ def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNum
         raise NotRationalError
 
 
-def get_dispersion(x: list[QNumber], p: list[QNumber]) -> QNumber:
+def get_dispersion(values: list[QNumber], probabilities: list[QNumber]) -> QNumber:
     """Returns the dispersion from the given values and probabilities.
+
+    Args:
+        values: the list of given values which are QNumber()-s.
+        probabilites: the list of given probabilities which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
 
     Raises:
         NotRationalError: If the given lists are not list[QNumber] type.
@@ -368,18 +235,18 @@ def get_dispersion(x: list[QNumber], p: list[QNumber]) -> QNumber:
         ProbabilityError
     """
 
-    x_dimenstion: int = len(x)
-    p_dimension: int = len(p)
+    values_dimenstion: int = len(values)
+    probabilities_dimension: int = len(probabilities)
 
-    dimensions_are_mismatched: bool = x_dimenstion != p_dimension
+    dimensions_are_mismatched: bool = values_dimenstion != probabilities_dimension
 
     if dimensions_are_mismatched:
         raise VectorDimensionError
 
-    probabilties_sum_is_not_one: bool = qsum(p) != QNumber("1")
+    probabilties_sum_is_not_one: bool = qsum(probabilities) != QNumber("1")
 
     if probabilties_sum_is_not_one:
         raise ProbabilityError
 
-    dispersion = get_expected_value(x, p, QNumber("2")) - (get_expected_value(x, p)) ** QNumber("2")
+    dispersion = get_expected_value(values, probabilities, QNumber("2")) - (get_expected_value(values, probabilities)) ** QNumber("2")
     return dispersion
