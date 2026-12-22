@@ -1,5 +1,9 @@
-from qnumber.core import QNumber, ProbabilityError, NotRationalError, VectorDimensionError
+from __future__ import annotations
 
+from qnumber.core import *
+
+
+#region Utils
 
 def qsum(qnumbers: list[QNumber]) -> QNumber:
     """Returns sum of the QNumber()-s in the given list.
@@ -60,6 +64,11 @@ def qprod(qnumbers: list[QNumber]) -> QNumber:
 
     try:
         for qnumber in qnumbers:
+            qnumber_is_zero: bool = qnumber == QNumber("0")
+
+            if qnumber_is_zero:
+                return QNumber("0")
+
             qprod *= qnumber
 
         return qprod
@@ -75,6 +84,7 @@ def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber =
         b: linear coefficient. Default value is 0.
         c: constant term. Default value is 0.
         root_precision: the precision of the square root (digits after comma) if √D is irrational.
+        sign: the string that is the sign for the equation roots.
 
     Raises:
         NotRationalError: If the arguments are not QNumber()-s.
@@ -129,19 +139,23 @@ def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber =
     except (TypeError, AttributeError):
         raise NotRationalError
 
+#endregion
 
-def get_expected_value(values: list[QNumber], probabilities: list[QNumber], power: QNumber = QNumber("1")) -> QNumber:
-    """Returns the expected value from given values and probabilities.
+
+#region Probability and Stats
+
+def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNumber("1")) -> QNumber:
+    """Returns the expected value from given x and p.
 
     Args:
-        values: the list of given values which are QNumber()-s.
-        probabilites: the list of given probabilities which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
+        x: the list of given x which are QNumber()-s.
+        p: the list of given p which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
         power: the QNumber() object that represents the power for the value: value ** power. Default value is 1.
         
     Raises:
         NotRationalError: If the given lists are not list[QNumber] type.
         VectorDimensionError: If the lists have different lengths or some of them has zero elements.
-        ProbabilityError: If the total sum of probabilities is not exactly 1 or some probability is not in range 0 <= p <= 1.
+        ProbabilityError: If the total sum of p is not exactly 1 or some probability is not in range 0 <= p <= 1.
 
     Example:
         >>> print(get_expected_value([QNumber('4'), QNumber('10')], [QNumber('0.75'), QNumber('0.25')]))
@@ -168,15 +182,15 @@ def get_expected_value(values: list[QNumber], probabilities: list[QNumber], powe
         ProbabilityError
     """
 
-    values_dimenstion: int = len(values)
-    probabilities_dimension: int = len(probabilities)
+    x_dimenstion: int = len(x)
+    p_dimension: int = len(p)
 
-    dimensions_are_mismatched: bool = values_dimenstion != probabilities_dimension
+    dimensions_are_mismatched: bool = x_dimenstion != p_dimension
 
     if dimensions_are_mismatched:
         raise VectorDimensionError
 
-    probabilties_sum_is_not_one: bool = qsum(probabilities) != QNumber("1")
+    probabilties_sum_is_not_one: bool = qsum(p) != QNumber("1")
 
     if probabilties_sum_is_not_one:
         raise ProbabilityError
@@ -184,7 +198,7 @@ def get_expected_value(values: list[QNumber], probabilities: list[QNumber], powe
     expected_value = QNumber("0")
 
     try:
-        for value, probability in zip(values, probabilities):
+        for value, probability in zip(x, p):
             probability_cant_exist: bool = not(QNumber("0") <= probability <= QNumber("1"))
 
             if probability_cant_exist:
@@ -198,17 +212,17 @@ def get_expected_value(values: list[QNumber], probabilities: list[QNumber], powe
         raise NotRationalError
 
 
-def get_dispersion(values: list[QNumber], probabilities: list[QNumber]) -> QNumber:
-    """Returns the dispersion from the given values and probabilities.
+def get_dispersion(x: list[QNumber], p: list[QNumber]) -> QNumber:
+    """Returns the dispersion from the given x and p.
 
     Args:
-        values: the list of given values which are QNumber()-s.
-        probabilites: the list of given probabilities which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
+        x: the list of given x which are QNumber()-s.
+        p: the list of given probabilities which are QNumber()-s like previous argument but every single probability should be in range 0 <= p <= 1 and the sum of them should be exactly 1.
 
     Raises:
         NotRationalError: If the given lists are not list[QNumber] type.
         VectorDimensionError: If the lists have different lengths or some of them has zero elements.
-        ProbabilityError: If the total sum of probabilities is not exactly 1 or some probability is not in range 0 <= p <= 1.
+        ProbabilityError: If the total sum of p is not exactly 1 or some probability is not in range 0 <= p <= 1.
 
     Example:
         >>> print(get_dispersion([QNumber("2"), QNumber("-8"), QNumber("14")], [QNumber("0.25"), QNumber("0.5"), QNumber("0.25")]))
@@ -235,18 +249,118 @@ def get_dispersion(values: list[QNumber], probabilities: list[QNumber]) -> QNumb
         ProbabilityError
     """
 
-    values_dimenstion: int = len(values)
-    probabilities_dimension: int = len(probabilities)
+    x_dimenstion: int = len(x)
+    p_dimension: int = len(p)
 
-    dimensions_are_mismatched: bool = values_dimenstion != probabilities_dimension
+    dimensions_are_mismatched: bool = x_dimenstion != p_dimension
 
     if dimensions_are_mismatched:
         raise VectorDimensionError
 
-    probabilties_sum_is_not_one: bool = qsum(probabilities) != QNumber("1")
+    probabilties_sum_is_not_one: bool = qsum(p) != QNumber("1")
 
     if probabilties_sum_is_not_one:
         raise ProbabilityError
 
-    dispersion = get_expected_value(values, probabilities, QNumber("2")) - (get_expected_value(values, probabilities)) ** QNumber("2")
+    dispersion = get_expected_value(x, p, QNumber("2")) - (get_expected_value(x, p)) ** QNumber("2")
     return dispersion
+
+
+def get_binomial_coefficient(n: QNumber, k: QNumber) -> QNumber:
+    """Returns the binomial coefficient n choose k.
+    
+    Args:
+        n: the total amount of given elements.
+        k: the size of choosen group.
+
+    Raises:
+        NotRationalError: If the given numbers are not QNumber type.
+        FactorialError: If the given numbers are not natural (or zero).
+
+    Examples:
+        >>> print(get_binomial_coefficient(QNumber("5"), QNumber("3")))
+        '10'
+
+        >>> print(get_binomial_coefficient(2.71, 3.14))
+        Traceback (the most recent call)
+            ...
+        NotRationalError
+
+        >>> print(get_binomial_coefficient(QNumber("2/3"), QNumber("9/7")))
+        Traceback (the most recent call)
+            ...
+        NotNaturalError
+    """
+
+    try:
+        binomial_coefficient: QNumber = n.factorial() / (k.factorial() * (n - k).factorial())
+        return binomial_coefficient
+
+    except (TypeError, AttributeError):
+        raise NotRationalError
+
+
+def get_bernoulli_probability(n: QNumber, k: QNumber, p: QNumber | None = None, q: QNumber | None = None) -> QNumber:
+    """Returns the probability of the Bernoulli's trials.
+
+    Args:
+        n: the total amount of given elements.
+        k: the size of choosen group.
+        p: the probability of success.
+        q: the probability of failure.
+
+    Raises:
+        NotRationalError: If the given numbers are not QNumber type or p and q are both unknown.
+        FactorialError: If the given numbers are not natural (or zero).
+        ZeroDivisionError: If powering zero to negative number occured.
+
+    Examples:
+        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6")))
+        '125/3888'
+
+        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), q=QNumber("5/6")))
+        '125/3888'
+
+        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6"), q=QNumber("5/6")))
+        '125/3888'
+
+        >>> print(get_bernoulli_probability("Three", "Four", p="Five"))
+        Traceback (the most recent call)
+            ...
+        NotRationalError
+
+        >>> print(get_bernoulli_probability(QNumber("10"), QNumber("6")))
+        Traceback (the most recent call)
+            ...
+        NotRationalError
+
+        >>> print(get_bernoulli_probability(QNumber("-1"), QNumber("-5"), p=QNumber("-9")))
+        Traceback (the most recent call)
+            ...
+        FactorialError
+    """
+
+    p_and_q_are_unknown: bool = p is None and q is None
+    only_p_is_known: bool = q is None
+    only_q_is_known: bool = p is None
+
+    try:
+        if p_and_q_are_unknown:
+            raise NotRationalError
+
+        elif only_p_is_known:
+            bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * (p ** k) * ((QNumber("1") - p) ** (n - k)) #type: ignore
+            return bernoulli_probability
+
+        elif only_q_is_known:
+            bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * ((QNumber("1") - q) ** k) * (q ** (n - k)) #type: ignore
+            return bernoulli_probability
+
+        else:
+            bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * (p ** k) * (q ** (n - k)) #type: ignore
+            return bernoulli_probability
+    
+    except (TypeError, AttributeError):
+        raise NotRationalError
+
+#endregion

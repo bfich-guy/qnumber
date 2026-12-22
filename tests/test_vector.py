@@ -1,8 +1,6 @@
 import pytest
 
 from qnumber.core import *
-from qnumber.vector import *
-from qnumber.utils import *
 
 
 def test_add():
