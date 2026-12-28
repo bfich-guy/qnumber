@@ -9,10 +9,6 @@ from .core import (
     NotVectorError,
     VectorDimensionError,
     ProbabilityError,
-    Vector,
-)
-
-from .utils import (
     qsum,
     qprod,
     solve_quadratic_equation,
@@ -20,8 +16,9 @@ from .utils import (
     get_dispersion,
     get_binomial_coefficient,
     get_bernoulli_probability,
+    Vector,
+    TwoOperandCalculator
 )
-
 
 __all__ = [
     "QNumber",
@@ -42,4 +39,5 @@ __all__ = [
     "get_binomial_coefficient",
     "get_bernoulli_probability",
     "Vector",
+    "TwoOperandCalculator",
 ]
