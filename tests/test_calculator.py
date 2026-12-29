@@ -48,3 +48,28 @@ def test_two_operand_calculator():
     with pytest.raises(NotNaturalError):
         calculator.add(QNumber("-9/4"), QNumber("0"), "F")
         assert calculator.calculate()
+
+
+def test_fraction_calculator():
+    calculator = FractionCalculator()
+    assert calculator.calculate() == QNumber("1")
+
+    calculator.add(
+        [QNumber("3"), QNumber("4"), QNumber("5")], 
+        [QNumber("6"), QNumber("8"), QNumber("10")],    
+    )
+    assert calculator.calculate() == QNumber("0.125")
+
+    with pytest.raises(CalculatorError):
+        calculator.add(
+            ("Numerator", True, None, 1), #type: ignore
+            ("Denominator", 3, False, None), #type: ignore
+        )
+        assert calculator.calculate()
+
+    with pytest.raises(ZeroDivisionError):
+        calculator.add(
+            [QNumber("-5"), QNumber("8"), QNumber("-2")], 
+            [QNumber("0"), QNumber("0"), QNumber("0")],    
+        )
+        assert calculator.calculate()

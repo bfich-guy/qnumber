@@ -9,6 +9,7 @@ from .core import (
     NotVectorError,
     VectorDimensionError,
     ProbabilityError,
+    CalculatorError,
     qsum,
     qprod,
     solve_quadratic_equation,
@@ -17,7 +18,8 @@ from .core import (
     get_binomial_coefficient,
     get_bernoulli_probability,
     Vector,
-    TwoOperandCalculator
+    TwoOperandCalculator,
+    FractionCalculator,
 )
 
 __all__ = [
@@ -31,6 +33,7 @@ __all__ = [
     "VectorDimensionError",
     "NotVectorError",
     "ProbabilityError",
+    "CalculatorError",
     "qsum",
     "qprod",
     "solve_quadratic_equation",
@@ -40,4 +43,5 @@ __all__ = [
     "get_bernoulli_probability",
     "Vector",
     "TwoOperandCalculator",
+    "FractionCalculator",
 ]

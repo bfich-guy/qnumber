@@ -968,6 +968,8 @@ class QNumber:
 
 def qsum(qnumbers: list[QNumber]) -> QNumber:
     """Returns sum of the QNumber()-s in the given list.
+
+    If the list is empty, it returns QNumber("0").
         
     Args:
         qnumbers: the list of QNumber()-s.
@@ -1001,6 +1003,8 @@ def qsum(qnumbers: list[QNumber]) -> QNumber:
 
 def qprod(qnumbers: list[QNumber]) -> QNumber:
     """Returns product of the QNumber()-s in the given list.
+
+    If the list is empty, it returns QNumber("1").
             
     Args:
         qnumbers: the list of QNumber()-s.
@@ -1603,6 +1607,84 @@ class TwoOperandCalculator:
 
         function = calculations_map[self.operation_sign]
         result: QNumber = function()
+
+        self.clean()
+
+        return result
+
+
+class FractionCalculator:
+    """A stateless calculator for fraction with QNumber()-s.
+
+    To input QNumber()-s into calculator, use method .add().
+    """
+
+    def __init__(self) -> None:
+        self.numerator: list[QNumber] = []
+        self.denominator: list[QNumber] = []
+
+
+    def add(self, x: list[QNumber], y: list[QNumber]) -> None:
+        """A method for input QNumber()-s into fraction.
+
+        Args:
+            x: Fraction numerator
+            y: Fraction denominator
+
+        Raises:
+            CalculatorError: If given arguments are not list of QNumber()-s.
+
+        Examples:
+            >>> FractionCalculator().add([QNumber("1/3"), QNumber("3/4")], [QNumber("4/7"), QNumber("7/12")])
+            None
+
+            >>> FractionCalculator().add((True, None), (1, "string"))
+            Traceback (the most recent call)
+                ...
+            CalculatorError
+        """
+
+        types_are_not_valid: bool = not any([
+            isinstance(x, list),
+            isinstance(y, list),
+        ])
+
+        if types_are_not_valid:
+            raise CalculatorError
+
+        self.numerator = x
+        self.denominator = y
+
+
+    def clean(self) -> None:
+        """A method for cleaning calculator memory by setting the numerator and denominator into empty lists."""
+
+        self.numerator = []
+        self.denominator = []
+
+
+    def calculate(self) -> QNumber:
+        """A method for calculating QNumber()-s by two given and operation sign.
+
+        If no .add() method has been called or both lists are empty, it returns QNumber("1").
+        After calculation it cleans the memory of calculator by .clean() method.
+
+        Raises:
+            ZeroDivisionError: If division by zero occured.
+
+        Examples:
+            >>> print(FractionCalculator().calculate())
+            '1'
+
+            >>> x = FractionCalculator().add([QNumber("3"), QNumber("4"), QNumber("5")], [QNumber("6"), QNumber("8"), QNumber("10")])
+            >>> print(x.calculate())
+            '1/8'
+        """
+
+        numerator: QNumber = qprod(self.numerator)
+        denominator: QNumber = qprod(self.denominator) 
+
+        result: QNumber = numerator / denominator
 
         self.clean()
 

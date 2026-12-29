@@ -4,6 +4,7 @@ from qnumber.core import *
 
 
 def test_qsum():
+    assert qsum([]) == QNumber("0")
     assert qsum([QNumber("-10.5"), QNumber("3/2"), QNumber("5e2")]) == QNumber("491")
     assert qsum([QNumber("-6"), QNumber("2"), QNumber("4")]) == QNumber("0")
     with pytest.raises(NotRationalError):
@@ -11,6 +12,7 @@ def test_qsum():
 
 
 def test_qprod():
+    assert qprod([]) == QNumber("1")
     assert qprod([QNumber("2"), QNumber("0.5"), QNumber("50e-1")]) == QNumber("5")
     assert qprod([QNumber("1"), QNumber("0"), QNumber("3")]) == QNumber("0")
     with pytest.raises(NotRationalError):
