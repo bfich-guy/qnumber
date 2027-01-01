@@ -46,21 +46,32 @@ QNumber("5"), QNumber("-3"), QNumber("1/7"), QNumber("-5/9"), QNumber("3.14"), Q
 # Arithmetic operations (+, -, *, /, ^, √)
 
 QNumber("13/3") + QNumber("2/3") == Qnumber("5")
+
 QNumber("3.14") - QNumber("3.14") == QNumber("0")
+
 QNumber("-1/3") * QNumber("-3") == QNumber("1")
+
 QNumber("-1/6") / QNumber("1/3") == QNumber("-1/2")
+
 QNumber("5/9") ** QNumber("2") == QNumber("25/81")
+
 QNumber("64").sqrt() == QNumber("8")
+
 QNumber("-64").cbrt() == QNumber("-4")
-QNumber("1e10").root(10) == QNumber("10")
+
+QNumber("10e10").root(10) == QNumber("10")
 
 
 # Extra math methods
 
 QNumber("5").factorial() == QNumber("120")
+
 QNumber("120").inverse_factorial() == QNumber("5")
+
 QNumber("5").fibonacci() == QNumber("8")
+
 QNumber("-3").is_Z() == True
+
 QNumber("-3").is_N() == False
 ```
 
