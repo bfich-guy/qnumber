@@ -56,17 +56,22 @@ def test_dispersion():
 def test_binomial_coefficient():
     assert get_binomial_coefficient(QNumber("5"), QNumber("3")) == QNumber("10")
     with pytest.raises(NotRationalError):
-        get_binomial_coefficient(2.71, 3.14) # type: ignore
+        assert get_binomial_coefficient(2.71, 3.14) # type: ignore
     with pytest.raises(FactorialError):
-        get_binomial_coefficient(QNumber("2/3"), QNumber("9/7"))
+        assert get_binomial_coefficient(QNumber("2/3"), QNumber("9/7"))
 
 
 def test_bernoulli_probability():
     assert get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6")) == QNumber("125/3888")
     assert get_bernoulli_probability(QNumber("5"), QNumber("3"), q=QNumber("5/6")) == QNumber("125/3888")
     assert get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6"), q=QNumber("5/6")) == QNumber("125/3888")
+    with pytest.raises(NotEnoughData):
+        assert get_bernoulli_probability(QNumber("5"), QNumber("3"))
     with pytest.raises(NotRationalError):
-        get_bernoulli_probability("Three", "Four", p="Five") # type: ignore
-        get_bernoulli_probability(QNumber("10"), QNumber("6"))
+        assert get_bernoulli_probability("Three", "Four", p="Five") # type: ignore
     with pytest.raises(FactorialError):
-        get_bernoulli_probability(QNumber("-1"), QNumber("-5"), p=QNumber("-9"))
+        assert get_bernoulli_probability(QNumber("-1"), QNumber("-5"), p=QNumber("0.3"))
+    with pytest.raises(ProbabilityError):
+        assert get_bernoulli_probability(QNumber("3"), QNumber("3"), p=QNumber("-9"))
+        assert get_bernoulli_probability(QNumber("3"), QNumber("3"), q=QNumber("-9"))
+        assert get_bernoulli_probability(QNumber("3"), QNumber("3"), p=QNumber("0.5"), q=QNumber("0.6"))

@@ -57,10 +57,11 @@ class ProbabilityError(Exception):
         super().__init__(self.message)
 
 
-class CalculatorError(Exception):
-    def __init__(self, message="Given to calculator objects and operations signs should be valid QNumber()-s and strings!"):
+class NotEnoughData(Exception):
+    def __init__(self, message="Not enough arguments for given object!"):
         self.message = message
         super().__init__(self.message)
+
 
 #endregion
 
@@ -71,7 +72,7 @@ class QNumber:
     """A rational number from the mathematical set ℚ.
 
     QNumber() is the datatype for storing mixed numbers with three integer parts: intpart, numerator and denominator.
-    It guaranties absolute calculations presice, because integers don't have standard float type issues such as 0.1 + 0.2.
+    It guaranties absolute calculations presice, because integers don"t have standard float type issues such as 0.1 + 0.2.
     QNumber() can be useful to avoid infinite periodic decimal numbers like 1/3 = 0.(3) and keep the values without errors.
     It parses integer numbers (set ℕ and ℤ), decimal and ratio fractions and standard form (set ℚ).
     Also QNumber() uses the Euclid algorhythm to reduce the fraction for storing the same value with less memory.
@@ -84,30 +85,24 @@ class QNumber:
         ZeroDivisionError: If QNumber() tries to divide by zero.
 
     Example:
-        >>> QNumber('1')
-        '1'
+        >>> QNumber("1")
 
-        >>> Qnumber('1/3')
-        '1/3'.
+        >>> Qnumber("1/3")
 
-        >>> QNumber('3.14159265358979')
-        '3.14159265358979'
+        >>> QNumber("3.14159265358979")
 
-        >>> QNumber('9e12')
-        '900000000000'
+        >>> QNumber("9e12")
 
-        >>> QNumber('6/24')
-        '1/4'
+        >>> QNumber("6/24")
 
-        >>> QNumber('-5/18')
-        '-5/18'
+        >>> QNumber("-5/18")
 
-        >>> QNumber('PI IS 3.14!!!')
+        >>> QNumber("PI IS 3.14!!!")
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> QNumber('1/0')
+        >>> QNumber("1/0")
         Traceback (the most recent call)
             ...
         ZeroDivisionError
@@ -435,11 +430,11 @@ class QNumber:
         """Returns a string representation of the QNumber() value.
         
         Example:
-            >>> print(QNumber("6/18")._show())
-            '1/3'
+            >>> QNumber("6/18")._show()
+            "1/3"
 
-            >>> print(QNumber("2.71")._show())
-            '271/100'
+            >>> QNumber("2.71")._show()
+            "271/100"
         
         Returns:
             str: A string representation of the QNumber() value.
@@ -483,10 +478,10 @@ class QNumber:
             FactorialError: If the QNumber() value is not natural number or zero.
         
         Example:
-            >>> print(QNumber("5").factorial())
-            '120'
+            >>> QNumber("5").factorial()
+            QNumber("120")
 
-            >>> print(QNumber("-3").factorial())
+            >>> QNumber("-3").factorial()
             Traceback (most recent call last)
                 ...
             FactorialError
@@ -517,10 +512,10 @@ class QNumber:
             InverseFactorialError: If the QNumber() value is not natural number or zero.
         
         Example:
-            >>> print(QNumber("120").inverse_factorial())
-            '5'
+            >>> QNumber("120").inverse_factorial()
+            QNumber("5")
 
-            >>> print(QNumber("-3").inverse_factorial())
+            >>> QNumber("-3").inverse_factorial()
             Traceback (most recent call last)
                 ...
             InverseFactorialError
@@ -560,10 +555,10 @@ class QNumber:
             NotNaturalError: If the QNumber() value is not natural number.
         
         Example:
-            >>> print(QNumber("5").fibonacci())
-            '8'
+            >>> QNumber("5").fibonacci()
+            QNumber("8")
 
-            >>> print(QNumber("-10").fibonacci())
+            >>> QNumber("-10").fibonacci()
             Traceback (most recent call last)
                 ...
             NotNaturalError
@@ -597,34 +592,34 @@ class QNumber:
             QNumber() object that keeps the root value.
 
         Raises:
-            NotIntegerError: If the degree is not integer. It's made to separate power and root as opposite operations.
+            NotIntegerError: If the degree is not integer. It"s made to separate power and root as opposite operations.
             ZeroDivisionError: If the degree is zero (because the exponent becomes x/0, causing the division by zero).
             NegativeRootError: If the number is negative and root degree is even, becase even degree always returns >= 0.
             NotNaturalError: If the precision is not natural integer number.
 
         Example:
-            >>> print(QNumber("16").root(2))
-            '4'
+            >>> QNumber("16").root(2)
+            QNumber("4")
 
-            >>> print(QNumber("-27").root(3))
-            '-3'
+            >>> QNumber("-27").root(3)
+            QNumber("-3")
 
-            >>> print(QNumber("243").root(2.5, "calc this thing please"))
+            >>> QNumber("243").root(2.5, "calc this thing please")
             Traceback (most recent call last):
                 ...
             NotIntegerError
 
-            >>> print(QNumber("1").root(0))
+            >>> QNumber("1").root(0)
             Traceback (most recent call last):
                 ...
             ZeroDivisionError
 
-            >>> print(QNumber("-81").root(4))
+            >>> QNumber("-81").root(4)
             Traceback (most recent call last):
                 ...
             NegativeRootError
 
-            >>> print(QNumber("216").root(3, -3))
+            >>> QNumber("216").root(3, -3)
             Traceback (most recent call last):
                 ...
             NotNaturalError
@@ -689,15 +684,15 @@ class QNumber:
             NotIntegerError: if given precision is not integer number (type int).
 
         Example:
-            >>> print(QNumber("16").sqrt())
-            '4'
+            >>> QNumber("16").sqrt()
+            QNumber("4")
 
-            >>> print(QNumber("-36").sqrt())
+            >>> QNumber("-36").sqrt()
             Traceback (most recent call last):
                 ...
             NegativeRootError
                 
-            >>> print(QNumber("144").sqrt("CALCULATE THE SQRT FOR MEEEE!!!!"))
+            >>> QNumber("144").sqrt("CALCULATE THE SQRT FOR MEEEE!!!!")
             Traceback (most recent call last):
                 ...
             NotIntegerError
@@ -720,13 +715,13 @@ class QNumber:
             NotIntegerError: if given precision is not integer number (type int).
 
         Example:
-            >>> print(QNumber("343").cbrt())
-            '7'
+            >>> QNumber("343").cbrt()
+            QNumber("7")
 
-            >>> print(QNumber("-27").cbrt())
-            '-3'
+            >>> QNumber("-27").cbrt()
+            QNumber("-3")
 
-            >>> print(QNumber("64").cbrt("THREE DIGITS AFTER THE COMMA!"))
+            >>> QNumber("64").cbrt("THREE DIGITS AFTER THE COMMA!")
             Traceback (most recent call last):
                 ...
             NotIntegerError
@@ -923,7 +918,7 @@ class QNumber:
 
 
     def __repr__(self) -> str:
-        qnumber: str = f"QNumber('{self}')"
+        qnumber: str = self._show()
         return qnumber
 
 
@@ -978,13 +973,13 @@ def qsum(qnumbers: list[QNumber]) -> QNumber:
         NotRationalError: If the arguments are not QNumber()-s.
 
     Example:
-        >>> print(qsum([QNumber("-10.5"), QNumber("3/2"), QNumber("5e2")]))
-        '491'
+        >>> qsum([QNumber("-10.5"), QNumber("3/2"), QNumber("5e2")])
+        QNumber("491")
 
-        >>> print(qsum([QNumber("-6"), QNumber("2"), QNumber("4")]))
-        '0'
+        >>> qsum([QNumber("-6"), QNumber("2"), QNumber("4")])
+        QNumber("0")
 
-        >>> print(qsum([QNumber("Pi"), QNumber("e"), QNumber("Sqrt of 2")]))
+        >>> qsum([QNumber("Pi"), QNumber("e"), QNumber("Sqrt of 2")])
         Traceback (the most recent call)
             ...
         NotRationalError
@@ -1013,13 +1008,13 @@ def qprod(qnumbers: list[QNumber]) -> QNumber:
         NotRationalError: If the arguments are not QNumber()-s.
 
     Example:
-        >>> print(qprod([QNumber("2"), QNumber("0.5"), QNumber("50e-1")]))
-        '5'
+        >>> qprod([QNumber("2"), QNumber("0.5"), QNumber("50e-1")])
+        QNumber("5")
 
-        >>> print(qprod([QNumber("1"), QNumber("0"), QNumber("3")]))
-        '0'
+        >>> qprod([QNumber("1"), QNumber("0"), QNumber("3")])
+        QNumber("0")
 
-        >>> print(qprod([QNumber("Pi"), QNumber("e"), QNumber("Sqrt of 2")]))
+        >>> qprod([QNumber("Pi"), QNumber("e"), QNumber("Sqrt of 2")])
         Traceback (the most recent call)
             ...
         NotRationalError
@@ -1056,26 +1051,26 @@ def solve_quadratic_equation(a: QNumber, b: QNumber = QNumber("0"), c: QNumber =
         ZeroDivisionError: If the quadratic coefficient is zero (since the equation becomes linear).
 
     Example:
-        >>> print(solve_quadratic_equation(QNumber("1"), QNumber("5"), QNumber("-6")))
-        [QNumber('-6'), QNumber('1')]
+        >>> solve_quadratic_equation(QNumber("1"), QNumber("5"), QNumber("-6"))
+        [QNumber("-6"), QNumber("1")]
 
-        >>> print(solve_quadratic_equation(QNumber("25"), QNumber("-5")))
-        [QNumber('-5'), QNumber('-0.2')]
+        >>> solve_quadratic_equation(QNumber("25"), QNumber("-5"))
+        [QNumber("-5"), QNumber("-0.2")]
 
-        >>> print(solve_quadratic_equation(QNumber("16")))
-        [QNumber('4')]
+        >>> solve_quadratic_equation(QNumber("16")))
+        [QNumber("4")]
 
-        >>> print(solve_quadratic_equation(QNumber("SOLVE"), QNumber("THIS"), QNumber("EQUATION")))
+        >>> solve_quadratic_equation(QNumber("SOLVE"), QNumber("THIS"), QNumber("EQUATION"))
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> print(solve_quadratic_equation(QNumber("2"), QNumber("-3"), QNumber("6")))
+        >>> solve_quadratic_equation(QNumber("2"), QNumber("-3"), QNumber("6"))
         Traceback (the most recent call)
             ...
         ZeroDivisionError
 
-        >>> print(solve_quadratic_equation(QNumber("1"), QNumber("2"), QNumber("-2")))
+        >>> solve_quadratic_equation(QNumber("1"), QNumber("2"), QNumber("-2"))
         Traceback (the most recent call)
             ...
         NegativeRootError
@@ -1119,25 +1114,25 @@ def get_expected_value(x: list[QNumber], p: list[QNumber], power: QNumber = QNum
         ProbabilityError: If the total sum of p is not exactly 1 or some probability is not in range 0 <= p <= 1.
 
     Example:
-        >>> print(get_expected_value([QNumber('4'), QNumber('10')], [QNumber('0.75'), QNumber('0.25')]))
-        '5.5'
+        >>> get_expected_value([QNumber("4"), QNumber("10")], [QNumber("0.75"), QNumber("0.25")])
+        QNumber("5.5")
 
-        >>> print(get_expected_value(['I think the first value is four...'], ['I am not scientist, but the probability is...']))
+        >>> get_expected_value(["I think the first value is four..."], ["I am not scientist, but the probability is..."])
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> print(get_expected_value([QNumber('2'), QNumber('-3')], [QNumber('0.5')]))
+        >>> get_expected_value([QNumber("2"), QNumber("-3")], [QNumber("0.5")])
         Traceback (the most recent call)
             ...
         VectorDimensionError
 
-        >>> print(get_expected_value([QNumber('13'), QNumber('9')], [QNumber('-4'), QNumber('100')]))
+        >>> get_expected_value([QNumber("13"), QNumber("9")], [QNumber("-4"), QNumber("100")])
         Traceback (the most recent call)
             ...
         ProbabilityError
 
-        >>> print(get_expected_value([QNumber('-11'), QNumber('19')], [QNumber('0.2'), QNumber('0.3')]))
+        >>> get_expected_value([QNumber("-11"), QNumber("19")], [QNumber("0.2"), QNumber("0.3")])
         Traceback (the most recent call)
             ...
         ProbabilityError
@@ -1186,25 +1181,25 @@ def get_dispersion(x: list[QNumber], p: list[QNumber]) -> QNumber:
         ProbabilityError: If the total sum of p is not exactly 1 or some probability is not in range 0 <= p <= 1.
 
     Example:
-        >>> print(get_dispersion([QNumber("2"), QNumber("-8"), QNumber("14")], [QNumber("0.25"), QNumber("0.5"), QNumber("0.25")]))
-        '82'
+        >>> get_dispersion([QNumber("2"), QNumber("-8"), QNumber("14")], [QNumber("0.25"), QNumber("0.5"), QNumber("0.25")])
+        QNumber("82")
 
-        >>> print(get_dispersion(['I have to calculate the expected value...'], ['IT IS SO HARD...']))
+        >>> get_dispersion(["I have to calculate the expected value..."], ["IT IS SO HARD..."])
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> print(get_dispersion([QNumber('-19'), QNumber('13')], [QNumber('0.3')]))
+        >>> get_dispersion([QNumber("-19"), QNumber("13")], [QNumber("0.3")])
         Traceback (the most recent call)
             ...
         VectorDimensionError
 
-        >>> print(get_dispersion([QNumber('8'), QNumber('5')], [QNumber('-10'), QNumber('2')]))
+        >>> get_dispersion([QNumber("8"), QNumber("5")], [QNumber("-10"), QNumber("2")])
         Traceback (the most recent call)
             ...
         ProbabilityError
 
-        >>> print(get_dispersion([QNumber('-15'), QNumber('12')], [QNumber('0.45'), QNumber('0.15')]))
+        >>> get_dispersion([QNumber("-15"), QNumber("12")], [QNumber("0.45"), QNumber("0.15")])
         Traceback (the most recent call)
             ...
         ProbabilityError
@@ -1239,18 +1234,18 @@ def get_binomial_coefficient(n: QNumber, k: QNumber) -> QNumber:
         FactorialError: If the given numbers are not natural (or zero).
 
     Examples:
-        >>> print(get_binomial_coefficient(QNumber("5"), QNumber("3")))
-        '10'
+        >>> get_binomial_coefficient(QNumber("5"), QNumber("3"))
+        QNumber("10")
 
-        >>> print(get_binomial_coefficient(2.71, 3.14))
+        >>> get_binomial_coefficient(2.71, 3.14))
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> print(get_binomial_coefficient(QNumber("2/3"), QNumber("9/7")))
+        >>> get_binomial_coefficient(QNumber("2/3"), QNumber("9/7"))
         Traceback (the most recent call)
             ...
-        NotNaturalError
+        FactorialError
     """
 
     try:
@@ -1262,7 +1257,7 @@ def get_binomial_coefficient(n: QNumber, k: QNumber) -> QNumber:
 
 
 def get_bernoulli_probability(n: QNumber, k: QNumber, p: QNumber | None = None, q: QNumber | None = None) -> QNumber:
-    """Returns the probability of the Bernoulli's trials.
+    """Returns the probability of the Bernoulli"s trials.
 
     Args:
         n: the total amount of given elements.
@@ -1271,34 +1266,37 @@ def get_bernoulli_probability(n: QNumber, k: QNumber, p: QNumber | None = None, 
         q: the probability of failure.
 
     Raises:
-        NotRationalError: If the given numbers are not QNumber type or p and q are both unknown.
+        NotRationalError: If the given numbers are not QNumber type
+        NotEnoughData: If p and q are unknown.
         FactorialError: If the given numbers are not natural (or zero).
-        ZeroDivisionError: If powering zero to negative number occured.
+        ProbabilityError: If p + q is not exactly 1. 
 
     Examples:
-        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6")))
-        '125/3888'
+        >>> get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6"))
+        QNumber("125/3888")
 
-        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), q=QNumber("5/6")))
-        '125/3888'
+        >>> get_bernoulli_probability(QNumber("8"), QNumber("2"), q=QNumber("2/7"))
+        QNumber("6400/823543")
 
-        >>> print(get_bernoulli_probability(QNumber("5"), QNumber("3"), p=QNumber("1/6"), q=QNumber("5/6")))
-        '125/3888'
+        >>> get_bernoulli_probability(QNumber("4"), QNumber("3"), p=QNumber("5/7"), q=QNumber("2/7"))
+        QNumber("1000/2401")
 
-        >>> print(get_bernoulli_probability("Three", "Four", p="Five"))
+        >>> get_bernoulli_probability("Three", "Four", p="Five")
         Traceback (the most recent call)
             ...
         NotRationalError
 
-        >>> print(get_bernoulli_probability(QNumber("10"), QNumber("6")))
-        Traceback (the most recent call)
-            ...
-        NotRationalError
-
-        >>> print(get_bernoulli_probability(QNumber("-1"), QNumber("-5"), p=QNumber("-9")))
+        >>> get_bernoulli_probability(QNumber("-1"), QNumber("-5"), p=QNumber("0.3"))
         Traceback (the most recent call)
             ...
         FactorialError
+
+        >>> get_bernoulli_probability(QNumber("3"), QNumber("3"), p=QNumber("-9"))
+        >>> get_bernoulli_probability(QNumber("3"), QNumber("3"), q=QNumber("-9"))
+        >>> get_bernoulli_probability(QNumber("3"), QNumber("3"), p=QNumber("0.5"), q=QNumber("0.6"))
+        Traceback (the most recent call)
+            ...
+        ProbabilityError
     """
 
     p_and_q_are_unknown: bool = p is None and q is None
@@ -1307,17 +1305,32 @@ def get_bernoulli_probability(n: QNumber, k: QNumber, p: QNumber | None = None, 
 
     try:
         if p_and_q_are_unknown:
-            raise NotRationalError
+            raise NotEnoughData
 
         elif only_p_is_known:
+            probability_is_invalid: bool = not(QNumber("0") <= p <= QNumber("1")) #type: ignore
+
+            if probability_is_invalid:
+                raise ProbabilityError
+
             bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * (p ** k) * ((QNumber("1") - p) ** (n - k)) #type: ignore
             return bernoulli_probability
 
         elif only_q_is_known:
+            probability_is_invalid: bool = not(QNumber("0") <= q <= QNumber("1")) #type: ignore
+            
+            if probability_is_invalid:
+                raise ProbabilityError
+            
             bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * ((QNumber("1") - q) ** k) * (q ** (n - k)) #type: ignore
             return bernoulli_probability
 
         else:
+            probability_is_invalid: bool = (p + q != QNumber("1")) or (not(QNumber("0") <= p <= QNumber("1")) or not(QNumber("0") <= q <= QNumber("1"))) #type: ignore
+            
+            if probability_is_invalid:
+                raise ProbabilityError
+
             bernoulli_probability: QNumber = get_binomial_coefficient(n, k) * (p ** k) * (q ** (n - k)) #type: ignore
             return bernoulli_probability
     
@@ -1337,29 +1350,29 @@ class Vector:
 
     Raises:
         NotVectorError: If the given vector list is not actually a list.
-        VectorDimensionError: If the vectors don't have the exact same length.
+        VectorDimensionError: If the vectors don"t have the exact same length.
 
     Examples:
-        >>> Vector([QNumber('3'), QNumber('0.1'), QNumber('0.04')])
+        >>> Vector([QNumber("3"), QNumber("0.1"), QNumber("0.04")])
 
-        >>> Vector([QNumber('1/2'), QNumber('2.71')]) + Vector([QNumber('1.5'), QNumber('-71/100')])
-        Vector([QNumber('2'), QNumber('2')])
+        >>> Vector([QNumber("1/2"), QNumber("2.71")]) + Vector([QNumber("1.5"), QNumber("-71/100")])
+        Vector([QNumber("2"), QNumber("2")])
 
-        >>> Vector([QNumber('5/7'), QNumber('-4/9')]) * QNumber('63')
-        Vector([QNumber('45'), QNumber('-28')])
+        >>> Vector([QNumber("5/7"), QNumber("-4/9")]) * QNumber("63")
+        Vector([QNumber("45"), QNumber("-28")])
 
-        >>> Vector([QNumber('-2/3'), QNumber('5/6')]) @ Vector([QNumber('3'), QNumber('6')])
-        QNumber('3')
+        >>> Vector([QNumber("-2/3"), QNumber("5/6")]) @ Vector([QNumber("3"), QNumber("6")])
+        QNumber("3")
 
-        >>> Vector([QNumber('3'), QNumber('4'), QNumber('12')]).magnitude()
-        QNumber('13')
+        >>> Vector([QNumber("3"), QNumber("4"), QNumber("12")]).magnitude()
+        QNumber("13")
 
-        >>> Vector([QNumber('5/7'), QNumber('4/9')]) - Vector({'Calculate this': QNumber('2/7')})
+        >>> Vector([QNumber("5/7"), QNumber("4/9")]) - Vector({"Calculate this": QNumber("2/7")})
         Traceback (the most recent call)
             ...
         NotVectorError
 
-        >>> Vector([QNumber('1/4'), QNumber('0')]) + Vector([QNumber('1e2')])
+        >>> Vector([QNumber("1/4"), QNumber("0")]) + Vector([QNumber("1e2")])
         Traceback (the most recent call)
             ...
         VectorDimensionError
@@ -1487,205 +1500,5 @@ class Vector:
 
     def __repr__(self) -> str:
         vector_coordinates: list = [coordinate.__repr__() for coordinate in self.vector]
-        vector: str = f"Vector({', '.join(vector_coordinates)})"
+        vector: str = f"{{{", ".join(vector_coordinates)}}}"
         return vector
-
-
-class TwoOperandCalculator:
-    """A stateless calculator for two QNumber()-s and given operation sign.
-
-    To input QNumber()-s into calculator, use method .add().
-    Default values are QNumber("0") and default value of sign is empty string.
-    
-    Supported operations signs are strings that has following values:
-        +, plus
-        -, minus
-        *, multiply
-        /, divide
-        **, power
-        2√ - square root
-        3√ - cubic root
-        ! - factorial
-        ? - inverse factorial
-        F - Fibonacci number
-
-    """
-
-    def __init__(self) -> None:
-        self.first_number: QNumber = QNumber("0")
-        self.second_number: QNumber = QNumber("0")
-        self.operation_sign: str = ""
-
-        self.valid_signs = set((
-            "+", "-", "*", "/", "**", "2√", "3√", "!", "?", "F",
-        ))
-
-
-    def add(self, x: QNumber, y: QNumber, sign: str) -> None:
-        """A method for input QNumber()-s and operation sign into calculator.
-
-        Args:
-            x: First QNumber()
-            y: Second QNumber()
-            sign: A string that represents the operation. Valid values are: +, -, *, /, **, 2√, 3√, !, ?, F.
-
-        Raises:
-            CalculatorError: If given arguments are not QNumber()-s and string or string itself is not valid operation sign.
-
-        Examples:
-            >>> TwoOperandCalculator().add(QNumber("1/3"), QNumber("2/3"), "+")
-            None
-
-            >>> TwoOperandCalculator().add(1, 1, "PLUS")
-            Traceback (the most recent call)
-                ...
-            CalculatorError
-        """
-
-        types_are_not_valid: bool = not any([
-            isinstance(x, QNumber),
-            isinstance(y, QNumber),
-            isinstance(sign, str),
-        ])
-
-        if types_are_not_valid:
-            raise CalculatorError
-
-        operation_sign_is_not_valid: bool = sign not in self.valid_signs
-
-        if operation_sign_is_not_valid:
-            raise CalculatorError
-
-        self.first_number = x
-        self.second_number = y
-        self.operation_sign = sign
-
-
-    def clean(self) -> None:
-        """A method for cleaning calculator memory by setting the Qnumber()-s into zero and making the operation sign empty string."""
-
-        self.first_number = QNumber("0")
-        self.second_number = QNumber("0")
-        self.operation_sign = ""
-
-
-    def calculate(self) -> QNumber:
-        """A method for calculating QNumber()-s by two given and operation sign.
-
-        If no .add() method has been called, it returns QNumber("0").
-        After calculation it cleans the memory of calculator by .clean() method.
-
-        Raises:
-            ZeroDivisionError: If division by zero occured.
-            NegativeRootError: Read sqrt() method documentation of QNumber().
-            FactorialError: Read factorial() method documentation of QNumber().
-            InverseFactorialError: Read inverse_factorial() method documentation of QNumber().
-            NotNaturalError: Read fibonacci() method documentation of QNumber().
-
-        Examples:
-            >>> print(TwoOperandCalculator().calculate())
-            '0'
-
-            >>> x = TwoOperandCalculator().add(QNumber("1/3"), QNumber("2/3"), "+")
-            >>> print(x.calculate())
-            '1'
-        """
-
-        calculations_map: dict = {
-            "+": lambda: self.first_number + self.second_number,
-            "-": lambda: self.first_number - self.second_number,
-            "*": lambda: self.first_number * self.second_number,
-            "/": lambda: self.first_number / self.second_number,
-            "**": lambda: self.first_number ** self.second_number,
-            "2√": lambda: self.first_number.sqrt(),
-            "3√": lambda: self.first_number.cbrt(),
-            "!": lambda: self.first_number.factorial(),
-            "?": lambda: self.first_number.inverse_factorial(),
-            "F": lambda: self.first_number.fibonacci(),
-            "": lambda: QNumber("0"),
-        }
-
-        function = calculations_map[self.operation_sign]
-        result: QNumber = function()
-
-        self.clean()
-
-        return result
-
-
-class FractionCalculator:
-    """A stateless calculator for fraction with QNumber()-s.
-
-    To input QNumber()-s into calculator, use method .add().
-    """
-
-    def __init__(self) -> None:
-        self.numerator: list[QNumber] = []
-        self.denominator: list[QNumber] = []
-
-
-    def add(self, x: list[QNumber], y: list[QNumber]) -> None:
-        """A method for input QNumber()-s into fraction.
-
-        Args:
-            x: Fraction numerator
-            y: Fraction denominator
-
-        Raises:
-            CalculatorError: If given arguments are not list of QNumber()-s.
-
-        Examples:
-            >>> FractionCalculator().add([QNumber("1/3"), QNumber("3/4")], [QNumber("4/7"), QNumber("7/12")])
-            None
-
-            >>> FractionCalculator().add((True, None), (1, "string"))
-            Traceback (the most recent call)
-                ...
-            CalculatorError
-        """
-
-        types_are_not_valid: bool = not any([
-            isinstance(x, list),
-            isinstance(y, list),
-        ])
-
-        if types_are_not_valid:
-            raise CalculatorError
-
-        self.numerator = x
-        self.denominator = y
-
-
-    def clean(self) -> None:
-        """A method for cleaning calculator memory by setting the numerator and denominator into empty lists."""
-
-        self.numerator = []
-        self.denominator = []
-
-
-    def calculate(self) -> QNumber:
-        """A method for calculating QNumber()-s by two given and operation sign.
-
-        If no .add() method has been called or both lists are empty, it returns QNumber("1").
-        After calculation it cleans the memory of calculator by .clean() method.
-
-        Raises:
-            ZeroDivisionError: If division by zero occured.
-
-        Examples:
-            >>> print(FractionCalculator().calculate())
-            '1'
-
-            >>> x = FractionCalculator().add([QNumber("3"), QNumber("4"), QNumber("5")], [QNumber("6"), QNumber("8"), QNumber("10")])
-            >>> print(x.calculate())
-            '1/8'
-        """
-
-        numerator: QNumber = qprod(self.numerator)
-        denominator: QNumber = qprod(self.denominator) 
-
-        result: QNumber = numerator / denominator
-
-        self.clean()
-
-        return result
