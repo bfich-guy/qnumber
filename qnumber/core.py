@@ -1500,5 +1500,5 @@ class Vector:
 
     def __repr__(self) -> str:
         vector_coordinates: list = [coordinate.__repr__() for coordinate in self.vector]
-        vector: str = f"{{{", ".join(vector_coordinates)}}}"
+        vector: str = f"({', '.join(vector_coordinates)})"
         return vector
